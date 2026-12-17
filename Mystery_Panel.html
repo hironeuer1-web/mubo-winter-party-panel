@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>MuBO Winter Party - Masquerade Mystery</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Sans+JP:wght@500;700;900&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at center, #5b247a 0%, #3a1254 55%, #240a36 100%);
+    color: #fff8e7;
+    font-family: 'Noto Sans JP', sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    user-select: none;
+    position: relative;
+  }
+  .frame {
+    position: absolute;
+    inset: 14px;
+    border: 3px solid rgba(245, 208, 120, 0.55);
+    border-radius: 18px;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .slide {
+    display: none;
+    height: 100vh;
+    width: 100vw;
+    padding: 40px 64px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .slide.active { display: flex; }
+
+  .mask-icon {
+    width: 84px;
+    height: 42px;
+    margin-bottom: 12px;
+    fill: #f5d078;
+  }
+  h1.title-en {
+    font-family: 'Cinzel', serif;
+    font-size: 4.2vw;
+    color: #f5d078;
+    letter-spacing: 3px;
+    text-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+    margin-bottom: 10px;
+  }
+  h2.title-jp {
+    font-size: 2.3vw;
+    color: #fff8e7;
+    margin-bottom: 24px;
+  }
+  .sub-text {
+    font-size: 1.6vw;
+    color: #f8e8c8;
+    line-height: 1.7;
+    max-width: 1000px;
+  }
+
+  /* Designer Story Cards (3 columns) */
+  .story-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+    width: 90vw;
+    max-width: 1280px;
+    margin-top: 24px;
+  }
+  .story-card {
+    background: linear-gradient(160deg, rgba(255, 250, 240, 0.14), rgba(255, 250, 240, 0.04));
+    border: 2px solid rgba(245, 208, 120, 0.65);
+    border-radius: 22px;
+    padding: 28px 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  }
+  .story-badge {
+    font-family: 'Cinzel', serif;
+    font-size: 1.3vw;
+    color: #240a36;
+    background: #f5d078;
+    padding: 6px 18px;
+    border-radius: 999px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+  }
+  .story-en {
+    font-size: 2.15vw;
+    font-weight: 900;
+    color: #ffe27a;
+    line-height: 1.35;
+    margin-bottom: 14px;
+  }
+  .story-jp {
+    font-size: 1.75vw;
+    color: #fff8e7;
+    line-height: 1.5;
+  }
+
+  /* Designer Step Cards (3 rows with gold number badges) */
+  .steps-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 88vw;
+    max-width: 1180px;
+    margin-top: 16px;
+  }
+  .step-card {
+    background: linear-gradient(90deg, rgba(255, 250, 240, 0.14), rgba(255, 250, 240, 0.05));
+    border: 2px solid rgba(245, 208, 120, 0.55);
+    border-radius: 18px;
+    padding: 18px 28px;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    text-align: left;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  }
+  .step-num {
+    flex-shrink: 0;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ffe27a, #d4af37);
+    color: #240a36;
+    font-family: 'Cinzel', serif;
+    font-size: 30px;
+    font-weight: 900;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 4px 12px rgba(245, 208, 120, 0.4);
+  }
+  .step-body { flex: 1; }
+  .step-en {
+    font-size: 2.3vw;
+    font-weight: 900;
+    color: #ffe27a;
+    margin-bottom: 4px;
+  }
+  .step-jp {
+    font-size: 1.8vw;
+    color: #fff8e7;
+    font-weight: 500;
+  }
+  .pill-warn {
+    display: inline-block;
+    background: #c0392b;
+    color: #ffffff;
+    font-size: 1.15vw;
+    font-weight: 900;
+    padding: 4px 14px;
+    border-radius: 8px;
+    margin-left: 10px;
+    vertical-align: middle;
+    border: 1px solid #ff9f9f;
+  }
+
+  /* Clue Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 20px;
+    width: 92vw;
+    max-width: 1380px;
+    height: 60vh;
+    margin-top: 16px;
+  }
+  .card {
+    background: linear-gradient(145deg, #fffaf0, #f3e5c8);
+    border: 4px solid #d4af37;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.25s ease;
+  }
+  .card:hover { transform: translateY(-4px) scale(1.03); }
+  .card .group-label {
+    font-size: 1.4vw;
+    color: #6a2c70;
+    margin-bottom: 6px;
+    font-weight: 900;
+  }
+  .card .letter {
+    font-size: 7.5vw;
+    font-weight: 900;
+    color: #b8860b;
+    line-height: 1;
+    font-family: 'Cinzel', serif;
+  }
+  .card.revealed {
+    background: linear-gradient(145deg, #8e2de2, #4a00e0);
+    border-color: #ffe27a;
+    box-shadow: 0 0 28px rgba(255, 226, 122, 0.65);
+  }
+  .card.revealed .group-label { color: #ffe27a; }
+  .card.revealed .letter { color: #ffffff; }
+
+  .answer-word {
+    font-family: 'Cinzel', serif;
+    font-size: 6vw;
+    color: #ffe27a;
+    letter-spacing: 10px;
+    margin: 24px 0;
+    text-shadow: 0 0 30px rgba(255, 226, 122, 0.6);
+  }
+
+  .nav {
+    position: fixed;
+    bottom: 24px;
+    right: 32px;
+    z-index: 20;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .nav button {
+    background: rgba(245, 208, 120, 0.2);
+    border: 2px solid #f5d078;
+    color: #f5d078;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .nav button:hover { background: rgba(245, 208, 120, 0.4); }
+  .page-num { color: #f8e8c8; font-size: 15px; margin: 0 6px; }
+</style>
+</head>
+<body>
+  <div class="frame"></div>
+
+  <!-- Slide 1: Title -->
+  <div class="slide active">
+    <svg class="mask-icon" viewBox="0 0 100 50"><path d="M5,25 C15,5 35,5 48,18 C50,20 50,20 52,18 C65,5 85,5 95,25 C90,42 70,45 55,32 C52,29 48,29 45,32 C30,45 10,42 5,25 Z M28,26 C34,26 38,22 38,19 C38,16 34,14 28,14 C22,14 18,16 18,19 C18,22 22,26 28,26 Z M72,26 C78,26 82,22 82,19 C82,16 78,14 72,14 C66,14 62,16 62,19 C62,22 66,26 72,26 Z"/></svg>
+    <h1 class="title-en">MASQUERADE MYSTERY</h1>
+    <h2 class="title-jp">MuBO Winter Party ミステリーゲーム</h2>
+    <p class="sub-text">A phantom thief has slipped into tonight's masquerade.<br>今夜、このパーティーに怪盗が紛れ込みました。クイズを解いて犯人を見つけ出そう！</p>
+  </div>
+
+  <!-- Slide 2: Story -->
+  <div class="slide">
+    <h1 class="title-en" style="font-size:3.5vw;">THE STORY</h1>
+    <div class="story-grid">
+      <div class="story-card">
+        <div class="story-badge">01 · INCIDENT</div>
+        <div class="story-en">A phantom thief is at tonight's party!</div>
+        <div class="story-jp">今夜、パーティーに「怪盗」が紛れ込んだ！</div>
+      </div>
+      <div class="story-card">
+        <div class="story-badge">02 · SUSPECT</div>
+        <div class="story-en">The thief is one of the MuBO members here.</div>
+        <div class="story-jp">犯人はこの会場にいる MuBOメンバー の誰か…</div>
+      </div>
+      <div class="story-card">
+        <div class="story-badge">03 · MISSION</div>
+        <div class="story-en">Solve the quizzes &amp; catch the thief first!</div>
+        <div class="story-jp">クイズを解いて、一番早く犯人を捕まえよう！</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 3: How to Play 1/2 -->
+  <div class="slide">
+    <h1 class="title-en" style="font-size:3.3vw;">HOW TO PLAY (1/2)</h1>
+    <div class="steps-wrap">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <div class="step-body">
+          <div class="step-en">Introduce yourselves first!</div>
+          <div class="step-jp">まずは班で自己紹介！（MCの合図までクイズは開かないでね）</div>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <div class="step-body">
+          <div class="step-en">Solve 1st &amp; 2nd Quiz together!</div>
+          <div class="step-jp">合図が鳴ったら、みんなで 1st → 2nd クイズに挑戦！</div>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <div class="step-body">
+          <div class="step-en">Tell your MuBO member → Get 1 letter!</div>
+          <div class="step-jp">両方解けたら班のMuBOメンバーに伝えて、アルファベット1文字をゲット！</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 4: How to Play 2/2 -->
+  <div class="slide">
+    <h1 class="title-en" style="font-size:3.3vw;">HOW TO PLAY (2/2)</h1>
+    <div class="steps-wrap">
+      <div class="step-card">
+        <div class="step-num">04</div>
+        <div class="step-body">
+          <div class="step-en">1 person comes to the front staff!</div>
+          <div class="step-jp">代表者1名が前に来て、スタッフに文字を伝える</div>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">05</div>
+        <div class="step-body">
+          <div class="step-en">Unscramble the letters on screen!</div>
+          <div class="step-jp">画面に出た文字を並べ替えて、犯人の特徴を推理！</div>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">06</div>
+        <div class="step-body">
+          <div class="step-en">1 person touches the thief! <span class="pill-warn">NO RUNNING!</span></div>
+          <div class="step-jp">わかったら代表者1名がタッチ！（走るの禁止！）</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 5: Clue Panel -->
+  <div class="slide">
+    <h1 class="title-en" style="font-size:3vw; margin-bottom:4px;">THE THIEF'S CLUES / 犯人の手がかり</h1>
+    <p class="sub-text" style="font-size:1.3vw; margin-bottom:8px;">Unscramble the letters to find the thief! / 文字を並べ替えて犯人を見つけよう！</p>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <!-- Slide 6: Thief Caught -->
+  <div class="slide">
+    <svg class="mask-icon" viewBox="0 0 100 50"><path d="M5,25 C15,5 35,5 48,18 C50,20 50,20 52,18 C65,5 85,5 95,25 C90,42 70,45 55,32 C52,29 48,29 45,32 C30,45 10,42 5,25 Z M28,26 C34,26 38,22 38,19 C38,16 34,14 28,14 C22,14 18,16 18,19 C18,22 22,26 28,26 Z M72,26 C78,26 82,22 82,19 C82,16 78,14 72,14 C66,14 62,16 62,19 C62,22 66,26 72,26 Z"/></svg>
+    <h1 class="title-en">THIEF CAUGHT!</h1>
+    <h2 class="title-jp">犯人確保！ゲーム終了！</h2>
+    <p class="sub-text">Great job, detectives! Who was the thief...?<br>名探偵のみなさん、お疲れ様でした！犯人は誰だったのか…？</p>
+  </div>
+
+  <!-- Slide 7: Answer -->
+  <div class="slide">
+    <h1 class="title-en" style="font-size:3.5vw;">THE ANSWER / 正解発表</h1>
+    <div class="answer-word">PURPLE MASK</div>
+    <p class="sub-text" style="font-size:2vw;">The thief was the person wearing a purple mask!<br>犯人は、紫のマスクをつけた人でした！</p>
+  </div>
+
+  <div class="nav">
+    <button onclick="prevSlide()">← Prev</button>
+    <span class="page-num" id="pageNum">1 / 7</span>
+    <button onclick="nextSlide()">Next →</button>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    let current = 0;
+    function showSlide(n) {
+      slides[current].classList.remove('active');
+      current = (n + slides.length) % slides.length;
+      slides[current].classList.add('active');
+      document.getElementById('pageNum').textContent = `${current + 1} / ${slides.length}`;
+    }
+    function nextSlide() { showSlide(current + 1); }
+    function prevSlide() { showSlide(current - 1); }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    const cards = [
+      { group: "Group 10", letter: "K" },
+      { group: "Group 1",  letter: "P" },
+      { group: "Group 6",  letter: "E" },
+      { group: "Group 7",  letter: "M" },
+      { group: "Group 2",  letter: "U" },
+      { group: "Group 9",  letter: "S" },
+      { group: "Group 3",  letter: "R" },
+      { group: "Group 8",  letter: "A" },
+      { group: "Group 4",  letter: "P" },
+      { group: "Group 5",  letter: "L" }
+    ];
+    const grid = document.getElementById("grid");
+    const cardElements = {};
+    cards.forEach((c) => {
+      const div = document.createElement("div");
+      div.className = "card";
+      div.title = `${c.group} (${c.letter})`;
+      div.innerHTML = `<div class="letter">?</div>`;
+      const toggle = () => {
+        div.classList.toggle("revealed");
+        div.querySelector(".letter").textContent = div.classList.contains("revealed") ? c.letter : "?";
+      };
+      div.addEventListener("click", toggle);
+      const num = c.group.replace("Group ", "");
+      cardElements[num === "10" ? "0" : num] = toggle;
+      grid.appendChild(div);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (cardElements[e.key]) cardElements[e.key]();
+    });
+  </script>
+</body>
+</html>
